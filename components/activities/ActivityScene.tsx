@@ -11,7 +11,7 @@ import {
   sessionVerbs,
 } from "@/data/activities";
 import { Lines } from "@/components/aura/Lines";
-import { useScene, useSparkTrack } from "@/lib/motion/hooks";
+import { mobileReveal, mobileRevealEach, useScene, useSparkTrack } from "@/lib/motion/hooks";
 import type { Helpers, SparkWaypoint } from "@/lib/motion/spark";
 import { mulberry32 } from "@/lib/utils/random";
 
@@ -48,18 +48,10 @@ export function ActivityScene({ activity: a, index }: Props) {
   const flip = index % 2 === 1;
 
   // ---------------------------------------------------------------- scroll choreography
-  useScene(scene, ({ tl, q }) => {
-    // 1. title lines rise
-    tl.fromTo(q(".act-title .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, stagger: 0.04, duration: 0.2, ease: "power3.out" }, 0.04);
-    tl.fromTo(q(".act-index, .act-meta"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.1);
-    // 2. the numeral is cut open by the spark
+  useScene(scene, ({ tl, q, pinned }) => {
+    // 2. the numeral is cut open by the spark (continuous scroll wipe)
     tl.fromTo(q("[data-fill]"), { clipPath: WIPE_FROM }, { clipPath: WIPE_TO, duration: 0.36, ease: "power2.inOut" }, 0.08);
-    // 3. copy follows the spark
-    tl.fromTo(q(".act-copy p"), { opacity: 0, y: 26 }, { opacity: 1, y: 0, stagger: 0.07, duration: 0.18, ease: "power2.out" }, 0.28);
 
-    if (a.id === "internal-hackathons") {
-      tl.fromTo(q(".act-loop li"), { opacity: 0, x: -30 }, { opacity: 1, x: 0, stagger: 0.07, duration: 0.14, ease: "power3.out" }, 0.58);
-    }
     if (a.id === "external-hackathons") {
       tl.fromTo(q(".act-words-row:nth-child(1)"), { xPercent: 6 }, { xPercent: -26, duration: 1 }, 0);
       tl.fromTo(q(".act-words-row:nth-child(2)"), { xPercent: -30 }, { xPercent: 4, duration: 1 }, 0);
@@ -67,13 +59,48 @@ export function ActivityScene({ activity: a, index }: Props) {
     }
     if (a.id === "continuous-projects") {
       tl.fromTo(q(".act-steps-line"), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "none" }, 0.3);
+    }
+    if (a.id === "podcasts-panels") {
+      tl.fromTo(q("[data-playhead]"), { left: "0%" }, { left: "100%", duration: 0.68, ease: "none" }, 0.28);
+      tl.fromTo(q(".act-frag-rail"), { xPercent: 10 }, { xPercent: -30, duration: 1 }, 0);
+    }
+
+    if (!pinned) {
+      mobileReveal(q(".act-title .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, stagger: 0.05, duration: 0.55, ease: "power3.out" });
+      mobileReveal(q(".act-index, .act-meta"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45 });
+      mobileRevealEach(q(".act-copy p"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5 });
+      if (a.id === "internal-hackathons") {
+        mobileReveal(q(".act-loop li"), { opacity: 0, x: -18 }, { opacity: 1, x: 0, stagger: 0.06, duration: 0.45 });
+      }
+      if (a.id === "continuous-projects") {
+        mobileRevealEach(q(".act-step"), { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.45 });
+      }
+      if (a.id === "podcasts-panels") {
+        mobileReveal(q(".act-wave"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5 });
+        mobileReveal(q(".act-frag"), { opacity: 0 }, { opacity: 1, stagger: 0.04, duration: 0.4 }, q(".act-frag-rail")[0]);
+      }
+      if (a.id === "open-learning") {
+        mobileRevealEach(q(".act-topics li"), { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.45 });
+        mobileReveal(q(".act-verbs li"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.45 });
+      }
+      return;
+    }
+
+    // 1. title lines rise
+    tl.fromTo(q(".act-title .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, stagger: 0.04, duration: 0.2, ease: "power3.out" }, 0.04);
+    tl.fromTo(q(".act-index, .act-meta"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.1);
+    // 3. copy follows the spark
+    tl.fromTo(q(".act-copy p"), { opacity: 0, y: 26 }, { opacity: 1, y: 0, stagger: 0.07, duration: 0.18, ease: "power2.out" }, 0.28);
+
+    if (a.id === "internal-hackathons") {
+      tl.fromTo(q(".act-loop li"), { opacity: 0, x: -30 }, { opacity: 1, x: 0, stagger: 0.07, duration: 0.14, ease: "power3.out" }, 0.58);
+    }
+    if (a.id === "continuous-projects") {
       tl.fromTo(q(".act-step"), { opacity: 0.12 }, { opacity: 1, stagger: 0.1, duration: 0.1, ease: "none" }, 0.3);
     }
     if (a.id === "podcasts-panels") {
       tl.fromTo(q(".act-wave"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.24);
-      tl.fromTo(q("[data-playhead]"), { left: "0%" }, { left: "100%", duration: 0.68, ease: "none" }, 0.28);
       tl.fromTo(q(".act-frag"), { opacity: 0 }, { opacity: 1, stagger: 0.05, duration: 0.1 }, 0.3);
-      tl.fromTo(q(".act-frag-rail"), { xPercent: 10 }, { xPercent: -30, duration: 1 }, 0);
     }
     if (a.id === "open-learning") {
       tl.fromTo(q(".act-topics li"), { opacity: 0, x: 28 }, { opacity: 1, x: 0, stagger: 0.06, duration: 0.12, ease: "power3.out" }, 0.34);

@@ -10,6 +10,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  allowedDevOrigins: ["localhost:3000", "127.0.0.1:3000", "*.loca.lt"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

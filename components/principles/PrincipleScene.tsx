@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import type { Principle } from "@/data/principles";
 import { Lines } from "@/components/aura/Lines";
-import { useScene, useSparkTrack } from "@/lib/motion/hooks";
+import { mobileReveal, mobileRevealEach, useScene, useSparkTrack } from "@/lib/motion/hooks";
 
 /** Where the (outlined, cropped) spark sits behind each principle. */
 const POSES = [
@@ -18,12 +18,19 @@ export function PrincipleScene({ principle: p, index }: { principle: Principle; 
   const scene = useRef<HTMLElement>(null);
   const flip = index % 2 === 1;
 
-  useScene(scene, ({ tl, q }) => {
+  useScene(scene, ({ tl, q, pinned }) => {
+    tl.to(q(".pr-head"), { xPercent: flip ? 2 : -2, duration: 1 }, 0);
+    if (!pinned) {
+      mobileReveal(q(".pr-num"), { opacity: 0, xPercent: flip ? 8 : -8 }, { opacity: 1, xPercent: 0, duration: 0.5 });
+      mobileReveal(q(".pr-head .ln-i"), { yPercent: 108, opacity: 1 }, { yPercent: 0, stagger: 0.05, duration: 0.55, ease: "power4.out" });
+      mobileReveal(q(".pr-index"), { opacity: 0 }, { opacity: 1, duration: 0.4 });
+      mobileRevealEach(q(".pr-copy p"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45 });
+      return;
+    }
     tl.fromTo(q(".pr-num"), { opacity: 0, xPercent: flip ? 8 : -8 }, { opacity: 1, xPercent: 0, duration: 0.22, ease: "power3.out" }, 0);
     tl.fromTo(q(".pr-head .ln-i"), { yPercent: 108, opacity: 1 }, { yPercent: 0, stagger: 0.05, duration: 0.22, ease: "power4.out" }, 0.04);
     tl.fromTo(q(".pr-index"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.1);
     tl.fromTo(q(".pr-copy p"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.16, ease: "power2.out" }, 0.3);
-    tl.to(q(".pr-head"), { xPercent: flip ? 2 : -2, duration: 1 }, 0);
   });
 
   useSparkTrack(`principle-${p.id}`, (h) => {

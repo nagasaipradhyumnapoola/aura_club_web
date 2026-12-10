@@ -3,16 +3,21 @@
 import { useRef } from "react";
 import { activities } from "@/data/activities";
 import { Lines } from "@/components/aura/Lines";
-import { useScene, useSparkTrack } from "@/lib/motion/hooks";
+import { mobileReveal, useScene, useSparkTrack } from "@/lib/motion/hooks";
 import { ActivityScene } from "./ActivityScene";
 
 function Heading() {
   const scene = useRef<HTMLDivElement>(null);
 
-  useScene(scene, ({ tl, q }) => {
+  useScene(scene, ({ tl, q, pinned }) => {
+    tl.to(q(".wwd-title"), { xPercent: -3, duration: 1 }, 0);
+    if (!pinned) {
+      mobileReveal(q(".ln-i"), { yPercent: 108, opacity: 1 }, { yPercent: 0, stagger: 0.06, duration: 0.6, ease: "power4.out" });
+      mobileReveal(q(".stage-label, .wwd-sub"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 });
+      return;
+    }
     tl.fromTo(q(".ln-i"), { yPercent: 108, opacity: 1 }, { yPercent: 0, stagger: 0.07, duration: 0.3, ease: "power4.out" }, 0.02);
     tl.fromTo(q(".stage-label, .wwd-sub"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.16);
-    tl.to(q(".wwd-title"), { xPercent: -3, duration: 1 }, 0);
   });
 
   useSparkTrack("wwd-heading", (h) => {

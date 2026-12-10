@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import type { RecruitPath } from "@/data/recruitment";
-import { useScene, useSparkTrack } from "@/lib/motion/hooks";
+import { mobileReveal, mobileRevealEach, useScene, useSparkTrack } from "@/lib/motion/hooks";
 
 /**
  * One selection path, drawn as a line with its stages along it. Horizontal on wide screens,
@@ -15,18 +15,28 @@ export function RecruitmentPath({ path, index }: { path: RecruitPath; index: num
   useScene(
     row,
     ({ tl, q, pinned }) => {
-      tl.fromTo(q(".rp-name .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.2, ease: "power4.out" }, 0.0);
-      tl.fromTo(q(".rp-no"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.0);
       tl.fromTo(
         q(".rp-line"),
         pinned ? { scaleX: 0 } : { scaleY: 0 },
         pinned ? { scaleX: 1, duration: 0.62, ease: "none" } : { scaleY: 1, duration: 0.7, ease: "none" },
         0.14,
       );
+      if (!pinned) {
+        mobileReveal(q(".rp-name .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.55, ease: "power4.out" });
+        mobileReveal(q(".rp-no"), { opacity: 0 }, { opacity: 1, duration: 0.4 });
+        q(".rp-step").forEach((step) => {
+          mobileReveal(step, { opacity: 0, x: 12 }, { opacity: 1, x: 0, duration: 0.45 }, step);
+          mobileReveal(step.querySelector(".rp-dot"), { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(3)" }, step);
+        });
+        mobileRevealEach(q(".rp-copy > *"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45 });
+        return;
+      }
+      tl.fromTo(q(".rp-name .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.2, ease: "power4.out" }, 0.0);
+      tl.fromTo(q(".rp-no"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.0);
       const n = path.steps.length;
       path.steps.forEach((_, i) => {
         const at = 0.14 + (0.62 * i) / Math.max(1, n - 1);
-        tl.fromTo(q(`.rp-step:nth-child(${i + 1})`), { opacity: 0, y: pinned ? 14 : 0, x: pinned ? 0 : 14 }, { opacity: 1, y: 0, x: 0, duration: 0.08, ease: "power2.out" }, at);
+        tl.fromTo(q(`.rp-step:nth-child(${i + 1})`), { opacity: 0, y: 14, x: 0 }, { opacity: 1, y: 0, x: 0, duration: 0.08, ease: "power2.out" }, at);
         tl.fromTo(q(`.rp-step:nth-child(${i + 1}) .rp-dot`), { scale: 0 }, { scale: 1, duration: 0.06, ease: "back.out(3)" }, at);
       });
       tl.fromTo(q(".rp-copy > *"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.14, ease: "power2.out" }, 0.3);

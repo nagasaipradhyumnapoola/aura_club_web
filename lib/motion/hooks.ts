@@ -54,7 +54,11 @@ export function useScene(
         });
         return;
       }
-      const range = () => makeHelpers().range(el, opts);
+      const range = () =>
+        makeHelpers().range(
+          el,
+          pin ? opts : { ...opts, in: opts.in ?? 0.88, out: opts.out ?? 0.25 },
+        );
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -71,6 +75,38 @@ export function useScene(
     return () => mm.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+}
+
+/**
+ * On flowing phone layouts, reveal elements smoothly as they enter the viewport (`top 95%`)
+ * instead of scrubbing their opacity across the whole parent section. Prevents half-empty screens
+ * while keeping scroll-driven motion alive.
+ */
+export function mobileReveal(
+  targets: gsap.TweenTarget,
+  from: gsap.TweenVars,
+  to: gsap.TweenVars,
+  trigger?: Element | null,
+) {
+  const els = gsap.utils.toArray<HTMLElement>(targets);
+  if (!els.length) return;
+  const t = trigger ?? els[0].closest(".ln") ?? els[0];
+  gsap.fromTo(els, from, {
+    duration: 0.55,
+    ease: "power3.out",
+    ...to,
+    scrollTrigger: { trigger: t, start: "top 95%", once: true },
+  });
+}
+
+/** Reveal each element individually as it enters the phone viewport. */
+export function mobileRevealEach(
+  targets: gsap.TweenTarget,
+  from: gsap.TweenVars,
+  to: gsap.TweenVars,
+) {
+  const els = gsap.utils.toArray<HTMLElement>(targets);
+  els.forEach((el) => mobileReveal(el, from, to));
 }
 
 /** Register a stretch of the spark's journey. `build` runs on every layout refresh. */

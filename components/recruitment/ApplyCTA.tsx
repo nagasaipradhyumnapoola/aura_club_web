@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useAura } from "@/components/aura/AuraProvider";
-import { useScene, useSparkTrack } from "@/lib/motion/hooks";
+import { mobileReveal, useScene, useSparkTrack } from "@/lib/motion/hooks";
 import { prefersReducedMotion } from "@/lib/motion/media";
 import { spark } from "@/lib/motion/spark";
 
@@ -19,7 +19,13 @@ export function ApplyCTA() {
 
   useScene(
     wrap,
-    ({ tl, q }) => {
+    ({ tl, q, pinned }) => {
+      if (!pinned) {
+        mobileReveal(q(".cta-label"), { opacity: 0 }, { opacity: 1, duration: 0.4 });
+        mobileReveal(q(".cta-btn .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, stagger: 0.06, duration: 0.55, ease: "power4.out" });
+        mobileReveal(q(".cta-note, .cta-sub"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45 });
+        return;
+      }
       tl.fromTo(q(".cta-label"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0);
       tl.fromTo(q(".cta-btn .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, stagger: 0.08, duration: 0.3, ease: "power4.out" }, 0.05);
       tl.fromTo(q(".cta-note, .cta-sub"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, 0.3);

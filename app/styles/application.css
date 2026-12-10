@@ -715,6 +715,57 @@
   font-weight: 600;
 }
 
+@media (max-width: 767.98px), (max-height: 559.98px) {
+  .app-bar {
+    min-height: 54px;
+    gap: 10px;
+  }
+  .app-inner {
+    padding: 18px var(--gut) 32px;
+  }
+  .ts-title {
+    margin-top: 0.65rem;
+    font-size: clamp(1.75rem, 8vw, 2.8rem);
+  }
+  .ts-note {
+    margin-top: 0.75rem;
+  }
+  .ts-list {
+    margin-top: 18px;
+  }
+  .ts-opt {
+    padding: 14px 0;
+    min-height: 60px;
+  }
+  .ts-name {
+    font-size: clamp(1.45rem, 6.4vw, 2.2rem);
+  }
+  .stp {
+    margin-bottom: 18px;
+  }
+  .stp-title {
+    margin-top: 0.45rem;
+    font-size: clamp(1.6rem, 7.2vw, 2.4rem);
+  }
+  .f-grid {
+    gap: 16px;
+  }
+  .f-stack {
+    gap: 18px;
+  }
+  .f-input {
+    min-height: 44px;
+    font-size: 1rem;
+    padding: 8px 0;
+  }
+  .rv-title {
+    font-size: clamp(1.7rem, 7.6vw, 2.6rem);
+  }
+  .ok-title {
+    font-size: clamp(1.9rem, 8.6vw, 3.2rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stp-spark,
   .stp-spark-svg {

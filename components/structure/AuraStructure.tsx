@@ -4,18 +4,23 @@ import { useRef } from "react";
 import { freedom, teams } from "@/data/structure";
 import { AuraLogo } from "@/components/aura/AuraLogo";
 import { Lines } from "@/components/aura/Lines";
-import { useScene, useSparkTrack } from "@/lib/motion/hooks";
+import { mobileReveal, mobileRevealEach, useScene, useSparkTrack } from "@/lib/motion/hooks";
 import { StructureBranch } from "./StructureBranch";
 
 /* ------------------------------------------------------------------ ONE AURA. THREE TEAMS. */
 function StructureHeading() {
   const scene = useRef<HTMLDivElement>(null);
 
-  useScene(scene, ({ tl, q }) => {
-    tl.fromTo(q(".ln-i"), { yPercent: 108, opacity: 1 }, { yPercent: 0, stagger: 0.07, duration: 0.28, ease: "power4.out" }, 0.02);
-    tl.fromTo(q(".stage-label"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.16 }, 0.12);
+  useScene(scene, ({ tl, q, pinned }) => {
     tl.fromTo(q(".struct-title-a"), { xPercent: 4 }, { xPercent: -3, duration: 1 }, 0);
     tl.fromTo(q(".struct-title-b"), { xPercent: -4 }, { xPercent: 3, duration: 1 }, 0);
+    if (!pinned) {
+      mobileReveal(q(".ln-i"), { yPercent: 108, opacity: 1 }, { yPercent: 0, stagger: 0.06, duration: 0.55, ease: "power4.out" });
+      mobileReveal(q(".stage-label"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45 });
+      return;
+    }
+    tl.fromTo(q(".ln-i"), { yPercent: 108, opacity: 1 }, { yPercent: 0, stagger: 0.07, duration: 0.28, ease: "power4.out" }, 0.02);
+    tl.fromTo(q(".stage-label"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.16 }, 0.12);
   });
 
   useSparkTrack("structure-heading", (h) => {
@@ -71,17 +76,17 @@ function StructureTree() {
       tl.to(q(".tree-d .tl-node"), { scale: 0, duration: 0.04 }, 0.88);
       tl.to(q(".tree-d .tl-trunk"), { scaleY: 0, transformOrigin: "50% 0%", duration: 0.06, ease: "power2.in" }, 0.94);
     } else {
-      tl.fromTo(q(".tree-m .tree-logo"), { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.1 }, 0);
+      mobileReveal(q(".tree-m .tree-logo"), { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.5 });
       tl.fromTo(q(".tree-m .tm-line"), { scaleY: 0 }, { scaleY: 1, duration: 0.92, ease: "none" }, 0.04);
-      ["technical", "creatives", "operations"].forEach((id, i) => {
-        const at = 0.1 + i * 0.28;
+      ["technical", "creatives", "operations"].forEach((id) => {
         const col = `.tree-m [data-team="${id}"]`;
-        tl.fromTo(q(`${col} .tm-node`), { scale: 0 }, { scale: 1, duration: 0.05, ease: "back.out(3)" }, at);
-        tl.fromTo(q(`${col} .branch-no, ${col} .branch-tag`), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.08 }, at);
-        tl.fromTo(q(`${col} .ln-i`), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.1, ease: "power4.out" }, at);
-        tl.fromTo(q(`${col} .branch-copy p`), { opacity: 0, y: 18 }, { opacity: 1, y: 0, stagger: 0.03, duration: 0.1 }, at + 0.04);
+        const item = q(col)[0];
+        mobileReveal(q(`${col} .tm-node`), { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, item);
+        mobileReveal(q(`${col} .branch-no, ${col} .branch-tag`), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45 }, item);
+        mobileReveal(q(`${col} .ln-i`), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.5, ease: "power4.out" }, item);
+        mobileRevealEach(q(`${col} .branch-copy p`), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45 });
         const areas = q(`${col} .branch-areas`);
-        if (areas.length) tl.fromTo(areas, { opacity: 0 }, { opacity: 1, duration: 0.08 }, at + 0.1);
+        if (areas.length) mobileReveal(areas, { opacity: 0 }, { opacity: 1, duration: 0.45 });
       });
     }
   });
@@ -167,13 +172,19 @@ function CrossTeam() {
   const scene = useRef<HTMLDivElement>(null);
   const graph = useRef<HTMLDivElement>(null);
 
-  useScene(scene, ({ tl, q }) => {
-    tl.fromTo(q(".cross-a .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, stagger: 0.06, duration: 0.16, ease: "power4.out" }, 0.03);
+  useScene(scene, ({ tl, q, pinned }) => {
     tl.fromTo(q(".cross-graph [data-edge]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: 0.04, duration: 0.2, ease: "power2.inOut" }, 0.16);
     tl.fromTo(q(".cross-graph [data-gnode]"), { opacity: 0 }, { opacity: 1, stagger: 0.05, duration: 0.06 }, 0.14);
+    tl.fromTo(q(".cross-b-fill"), { clipPath: "polygon(0% 0%, 0% 0%, -12% 100%, 0% 100%)" }, { clipPath: "polygon(0% 0%, 118% 0%, 106% 100%, 0% 100%)", duration: 0.3, ease: "power2.inOut" }, 0.5);
+    if (!pinned) {
+      mobileReveal(q(".cross-a .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, stagger: 0.05, duration: 0.5, ease: "power4.out" });
+      mobileReveal(q(".cross-b .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.55, ease: "power4.out" });
+      mobileRevealEach(q(".cross-copy p"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 });
+      return;
+    }
+    tl.fromTo(q(".cross-a .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, stagger: 0.06, duration: 0.16, ease: "power4.out" }, 0.03);
     tl.to(q(".cross-a"), { opacity: 0.22, duration: 0.12, ease: "power1.inOut" }, 0.4);
     tl.fromTo(q(".cross-b .ln-i"), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.18, ease: "power4.out" }, 0.4);
-    tl.fromTo(q(".cross-b-fill"), { clipPath: "polygon(0% 0%, 0% 0%, -12% 100%, 0% 100%)" }, { clipPath: "polygon(0% 0%, 118% 0%, 106% 100%, 0% 100%)", duration: 0.3, ease: "power2.inOut" }, 0.5);
     tl.fromTo(q(".cross-copy p"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.07, duration: 0.14, ease: "power2.out" }, 0.62);
   });
 

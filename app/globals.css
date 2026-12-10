@@ -790,6 +790,40 @@ html[data-js] [data-intro-cue] {
   }
 }
 
+@media (max-width: 767.98px), (max-height: 559.98px) {
+  body {
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .t-mono {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+  .t-display {
+    letter-spacing: -0.035em;
+    line-height: 0.9;
+  }
+  .mobile-menu-list {
+    padding: 2vh 0;
+  }
+  .mobile-menu-row a {
+    padding: 1.4vh 0;
+  }
+  .mobile-menu-row .t-display {
+    font-size: clamp(1.65rem, 7.6vw, 3rem);
+  }
+  .intro-center {
+    gap: clamp(10px, 2vh, 20px);
+  }
+  .intro-tagline {
+    font-size: clamp(0.95rem, 3.8vw, 1.35rem);
+  }
+  .intro-cue i {
+    height: 28px;
+  }
+}
+
 @media (min-width: 768px) and (min-height: 560px) {
   .intro {
     height: 200svh;
