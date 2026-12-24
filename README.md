@@ -2,7 +2,9 @@
 
 **AI United for Real World Applications** · SRM Institute of Science and Technology
 
-One continuous page. A single persistent spark travels through it, from the opening wordmark assembly to the recruitment application and the contact section.
+This is the website for AURA, a student technical community at SRM IST. Visitors can learn about the club, explore its activities and team structure, and apply to join.
+
+A continuous scroll-driven animation connects the introduction, recruitment and contact sections.
 
 Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis · Zod · Supabase (server-side only).
 
